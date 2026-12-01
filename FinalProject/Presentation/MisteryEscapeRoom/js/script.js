@@ -10,6 +10,14 @@ let doorOpeningSound2;
 let room1;
 let room1Door;
 let room1DoorOpen;
+let key = {
+    name: "firstRoomKey",
+    x: window.width / 2 - 500,
+    y: window.height / 2 + 120,
+    path: 'assets/images/key.png'
+};
+let purpleKey;
+
 let doorOpen = false;
 let Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything = 42;
 
@@ -25,6 +33,9 @@ async function setup() {
     room1 = await loadImage('assets/images/Room1-img.png');
     room1Door = await loadImage('assets/images/Room1-door.png');
     room1DoorOpen = await loadImage('assets/images/open.png');
+    keyImage = await loadImage(key.path);
+    purpleKey = await loadImage('assets/images/purpleKey.png');
+
     
     createCanvas(5000, 5000);
 
@@ -51,13 +62,17 @@ function mousePressed() {
         doorOpeningSound.play();
         doorOpen = true;
     }
+    else if (isImageClicked(mouseX, mouseY, doorX, doorY, doorW, doorH)) {
+
+    }
 }
 
 // draw manages level drawing based on the current level variable.
 function draw() {
-    background("rgb(16, 16, 16)")
+    background("rgb(16, 16, 16)");
     // draws the room
     image(room1, window.width / 2, window.height / 2, room1.width * 0.8, room1.height * 0.8);
     let door = doorOpen ? room1DoorOpen : room1Door;
     image(door, window.width / 2, window.height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, door.width * 0.8, door.height * 0.8);
+    image(key, key.x, key.y);
 }
