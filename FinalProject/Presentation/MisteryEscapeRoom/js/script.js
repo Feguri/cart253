@@ -9,6 +9,8 @@ let doorOpeningSound;
 let doorOpeningSound2;
 let room1;
 let room1Door;
+let room1DoorOpen;
+let doorOpen = false;
 let Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything = 42;
 
 
@@ -22,6 +24,7 @@ async function setup() {
     doorOpeningSound2 = await loadSound('assets/sounds/open-door2.mp3');
     room1 = await loadImage('assets/images/Room1-img.png');
     room1Door = await loadImage('assets/images/Room1-door.png');
+    room1DoorOpen = await loadImage('assets/images/open.png');
     
     createCanvas(5000, 5000);
 
@@ -33,10 +36,12 @@ async function setup() {
 }
 
 function isImageClicked(mx, my, x, y, w, h) {
-    return mx > x && mx < x + w && my > y && my < y + h;
+    return mx > x - w / 2 && mx < x + w / 2 && my > y - h / 2 && my < y + h / 2;
 }
 
 function mousePressed() {
+    if (doorOpen) return;
+
     let doorX = window.width / 2;
     let doorY = window.height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything;
     let doorW = room1Door.width * 0.8;
@@ -44,7 +49,7 @@ function mousePressed() {
 
     if (isImageClicked(mouseX, mouseY, doorX, doorY, doorW, doorH)) {
         doorOpeningSound.play();
-        console.log("Door clicked!");
+        doorOpen = true;
     }
 }
 
@@ -53,5 +58,6 @@ function draw() {
     background("rgb(16, 16, 16)")
     // draws the room
     image(room1, window.width / 2, window.height / 2, room1.width * 0.8, room1.height * 0.8);
-    image(room1Door, window.width / 2, window.height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, room1Door.width * 0.8, room1Door.height * 0.8);
+    let door = doorOpen ? room1DoorOpen : room1Door;
+    image(door, window.width / 2, window.height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, door.width * 0.8, door.height * 0.8);
 }
