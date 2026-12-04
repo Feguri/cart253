@@ -18,7 +18,7 @@ let texts = {
     room1: ["Grab the key by clicking on it, put it in you inventory.It will allow you to open the door",
         ["You really though it was going to be that easy? No. Life is not all sunshine and rainbows.",
             "Unlock the door by answering this riddle:",
-            "What is your favorite color?"
+            "What is the answer to the ultimate question of life, the universe, and everything?"
         ]
     ]
 }
@@ -35,6 +35,9 @@ let keyImg;
 let purpleKey;
 
 let doorOpen = false;
+let playerAnswer = "";
+let answers = [];
+let correctAnswer = "42";
 let Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything = 42;
 
 
@@ -65,6 +68,26 @@ async function setup() {
     rectMode(CENTER);
     imageMode(CENTER);
     textSize(18);
+
+    document.getElementById("answer").addEventListener("keydown", e => {
+        if (e.key === "Enter") checkAnswer(e.target.value);
+    });
+}
+
+function checkAnswer(value) {
+    playerAnswer = value.trim();
+    if (!playerAnswer) return;
+    answers.push(playerAnswer);
+    // fixes case issues in answers from the last prototype
+    let correct = playerAnswer.toLowerCase() === correctAnswer.toLowerCase();
+    console.log(playerAnswer, correct);
+    if (correct) {
+        doorOpen = true;
+        doorOpeningSound.play();
+
+        // resets input value for the next room
+        document.getElementById("answer").value = "";
+    }
 }
 
 function isImageClicked(mx, my, x, y, w, h) {
