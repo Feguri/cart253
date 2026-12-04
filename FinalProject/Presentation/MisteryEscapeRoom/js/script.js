@@ -14,6 +14,8 @@ let key = {
     name: "firstRoomKey",
     x: 0,
     y: 0,
+    width: 100,
+    height: 100,
     path: 'assets/images/key.png'
 };
 let keyImg;
@@ -53,6 +55,11 @@ function isImageClicked(mx, my, x, y, w, h) {
     return mx > x - w / 2 && mx < x + w / 2 && my > y - h / 2 && my < y + h / 2;
 }
 
+function placeObjInInventory(object) {
+    object.x = width/2 - 550;
+    object.y = height/2 - 380;
+}
+
 function mousePressed() {
     if (doorOpen) return;
 
@@ -65,8 +72,9 @@ function mousePressed() {
         doorOpeningSound.play();
         doorOpen = true;
     }
-    else if (isImageClicked(mouseX, mouseY, doorX, doorY, doorW, doorH)) {
-
+    // if the image is clicked directly on the key
+    else if (isImageClicked(mouseX, mouseY, key.x, key.y, key.width, key.height)) {
+        placeObjInInventory(key);
     }
 }
 
