@@ -12,6 +12,8 @@ let keyPickSound;
 let room1;
 let room1Door;
 let room1DoorOpen;
+let currentTextNumber = 0;
+let inventory = [];
 let texts = {
     room1: ["Grab the key by clicking on it, put it in you inventory.It will allow you to open the door",
         ["You really though it was going to be that easy? No. Life is not all sunshine and rainbows.",
@@ -20,7 +22,7 @@ let texts = {
         ]
     ]
 }
-let currentText = texts.room1[1];
+let currentText = texts.room1[currentTextNumber];
 let key = {
     name: "firstRoomKey",
     x: 0,
@@ -87,11 +89,17 @@ function mousePressed() {
             doorOpeningSound.play();
         } else {
             doorClosedSound.play();
+            if (inventory.includes("firstRoomKey")) {
+                // player has picked up his first key
+                // triggers text change
+                currentTextNumber++;
+            }
         }
     }
     // if the image is clicked directly on the key
     else if (isImageClicked(mouseX, mouseY, key.x, key.y, key.width, key.height)) {
         placeObjInInventory(key);
+        inventory.push(key.name);
         keyPickSound.play();
     }
 }
@@ -120,5 +128,5 @@ function draw() {
     image(door, window.width / 2, window.height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, door.width * 0.8, door.height * 0.8);
     image(keyImg, key.x, key.y);
     fill('white');
-    renderText(currentText);
+    renderText(texts.room1[currentTextNumber]);
 }
