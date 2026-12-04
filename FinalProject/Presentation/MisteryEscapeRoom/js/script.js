@@ -10,6 +10,8 @@ let doorOpeningSound2;
 let doorClosedSound;
 let keyPickSound;
 let purpleKey;
+let doorOpenImg;
+let doorOpen = false;
 
 // Each room: bg (required), door, key, texts (steps shown above the door), answer (null = no riddle).
 let rooms = [
@@ -28,6 +30,7 @@ let rooms = [
     },
     {
         bg: 'assets/images/Room2-img.png',
+        door: 'assets/images/Room1-door.png',
         texts: [],
         answer: null
     }
@@ -52,6 +55,7 @@ async function setup() {
     doorClosedSound = await loadSound('assets/sounds/closed-door.mp3');
     keyPickSound = await loadSound('assets/sounds/key-pick.mp3');
     purpleKey = await loadImage('assets/images/purpleKey.png');
+    doorOpenImg = await loadImage('assets/images/open.png');
 
     // automated image rendering for the rooms using a for loop
     for (const room of rooms) {
@@ -86,12 +90,14 @@ async function setup() {
 function goToRoom(index) {
     currentRoom = index;
     textStep = 0;
+    doorOpen = false;
     let input = document.getElementById("answer");
     input.value = "";
     input.style.display = rooms[index].answer ? "" : "none";
 }
 
 function checkAnswer(value) {
+    if (doorOpen) return;
     let room = rooms[currentRoom];
     if (!room.answer) return;
     playerAnswer = value.trim();
@@ -101,8 +107,11 @@ function checkAnswer(value) {
     let correct = playerAnswer.toLowerCase() === room.answer.toLowerCase();
     console.log(playerAnswer, correct);
     if (correct) {
+        doorOpen = true;
         doorOpeningSound.play();
-        if (currentRoom + 1 < rooms.length) goToRoom(currentRoom + 1);
+        setTimeout(() => {
+            if (currentRoom + 1 < rooms.length) goToRoom(currentRoom + 1);
+        }, 1000);
     }
 }
 
@@ -111,13 +120,15 @@ function isImageClicked(mx, my, x, y, w, h) {
 }
 
 function mousePressed() {
+    if (doorOpen) return;
     let room = rooms[currentRoom];
     let key = room.key;
 
+    // detects door clicking
     if (room.doorImg && isImageClicked(mouseX, mouseY, width / 2, height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, room.doorImg.width * 0.8, room.doorImg.height * 0.8)) {
         doorClosedSound.play();
         // player has the room's key: triggers text change
-        if (!key || inventory.includes(key)) textStep = Math.min(1, room.texts.length - 1);
+        if (!key || inventory.includes(key)) textStep = Math.max(0, Math.min(1, room.texts.length - 1));
     }
     // if the image is clicked directly on the key
     else if (key && !inventory.includes(key) && isImageClicked(mouseX, mouseY, key.x, key.y, key.width, key.height)) {
@@ -149,7 +160,8 @@ function draw() {
 
     image(room.img, width / 2, height / 2, room.img.width * 0.8, room.img.height * 0.8);
     if (room.doorImg) {
-        image(room.doorImg, width / 2, height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, room.doorImg.width * 0.8, room.doorImg.height * 0.8);
+        let door = doorOpen ? doorOpenImg : room.doorImg;
+        image(door, width / 2, height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, door.width * 0.8, door.height * 0.8);
     }
     if (room.key && !inventory.includes(room.key)) image(room.key.img, room.key.x, room.key.y);
 
