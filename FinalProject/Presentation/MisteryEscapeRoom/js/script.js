@@ -12,6 +12,15 @@ let keyPickSound;
 let room1;
 let room1Door;
 let room1DoorOpen;
+let texts = {
+    room1: ["Grab the key by clicking on it, put it in you inventory.It will allow you to open the door",
+        ["You really though it was going to be that easy? No. Life is not all sunshine and rainbows.",
+            "Unlock the door by answering this riddle:",
+            "What is your favorite color?"
+        ]
+    ]
+}
+let currentText = texts.room1[1];
 let key = {
     name: "firstRoomKey",
     x: 0,
@@ -87,6 +96,21 @@ function mousePressed() {
     }
 }
 
+function renderText(lines) {
+    // spacing betweenb lines
+    const lineHeight = 40;
+    // turns lines into an array even if it's not in one
+    if (typeof lines === "string") lines = [lines];
+
+    // Where the text should be positioned (crrently, above the door)
+    let x = window.width / 2;
+    let y = window.height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything - room1Door.height * 0.4 - 155;
+    let startY = y - (lines.length - 1) * lineHeight / 2;
+    for (let i = 0; i < lines.length; i++) {
+        text(lines[i], x, startY + i * lineHeight);
+    }
+}
+
 // draw manages level drawing based on the current level variable.
 function draw() {
     background("rgb(16, 16, 16)");
@@ -96,5 +120,5 @@ function draw() {
     image(door, window.width / 2, window.height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, door.width * 0.8, door.height * 0.8);
     image(keyImg, key.x, key.y);
     fill('white');
-    text("Grab the key by clicking on it, put it in you inventory. It will allow you to open the door", window.width / 2, window.height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything - room1Door.height * 0.4 - 155);
+    renderText(currentText);
 }
