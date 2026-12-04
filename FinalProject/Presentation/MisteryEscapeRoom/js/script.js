@@ -36,7 +36,7 @@ async function setup() {
     doorOpeningSound = await loadSound('assets/sounds/open-door1.mp3');
     doorOpeningSound2 = await loadSound('assets/sounds/open-door2.mp3');
     doorClosedSound = await loadSound('assets/sounds/closed-door.mp3');
-    keyPickSound = await loadSound('assets/sounds/key-pick');
+    keyPickSound = await loadSound('assets/sounds/key-pick.mp3');
 
     room1 = await loadImage('assets/images/Room1-img.png');
     room1Door = await loadImage('assets/images/Room1-door.png');
@@ -79,8 +79,6 @@ function mousePressed() {
         } else {
             doorClosedSound.play();
         }
-        
-        doorOpen = true;
     }
     // if the image is clicked directly on the key
     else if (isImageClicked(mouseX, mouseY, key.x, key.y, key.width, key.height)) {
@@ -97,4 +95,6 @@ function draw() {
     let door = doorOpen ? room1DoorOpen : room1Door;
     image(door, window.width / 2, window.height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, door.width * 0.8, door.height * 0.8);
     image(keyImg, key.x, key.y);
+    fill('white');
+    text("Grab the key by clicking on it, put it in you inventory. It will allow you to open the door", window.width / 2, window.height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything - room1Door.height * 0.4 - 155);
 }
