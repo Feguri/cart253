@@ -13,11 +13,12 @@ let purpleKey;
 let doorOpenImg;
 let doorOpen = false;
 
-// Each room: bg (required), door, key, texts (steps shown above the door), answer (null = no riddle).
+// Each room: bg (required), door, openDoor (falls back to open.png), key, texts (steps shown above the door), answer (null = no riddle).
 let rooms = [
     {
         bg: 'assets/images/Room1-img.png',
         door: 'assets/images/Room1-door.png',
+        openDoor: 'assets/images/Room1-OpenDoor.png',
         key: { name: "firstRoomKey", path: 'assets/images/key.png', x: -500, y: 120, width: 100, height: 100 },
         texts: [
             "Grab the key by clicking on it, put it in you inventory.It will allow you to open the door",
@@ -30,9 +31,14 @@ let rooms = [
     },
     {
         bg: 'assets/images/Room2-img.png',
-        door: 'assets/images/Room1-door.png',
-        texts: [],
-        answer: null
+        door: 'assets/images/Room2-door.png',
+        openDoor: 'assets/images/Room2-OpenDoor.png',
+        texts: [
+            "Congratulations in passing your previous room. Things will get harder from now on.",
+            ["Clicking on the golden key will let you open a room, so use it wisely.",
+                "What goes up, but never comes down?"]
+        ],
+        answer: "age"
     }
 ];
 
@@ -61,6 +67,7 @@ async function setup() {
     for (const room of rooms) {
         room.img = await loadImage(room.bg);
         if (room.door) room.doorImg = await loadImage(room.door);
+        if (room.openDoor) room.openDoorImg = await loadImage(room.openDoor);
         if (room.key) room.key.img = await loadImage(room.key.path);
     }
 
@@ -160,7 +167,7 @@ function draw() {
 
     image(room.img, width / 2, height / 2, room.img.width * 0.8, room.img.height * 0.8);
     if (room.doorImg) {
-        let door = doorOpen ? doorOpenImg : room.doorImg;
+        let door = doorOpen ? (room.openDoorImg || doorOpenImg) : room.doorImg;
         image(door, width / 2, height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, door.width * 0.8, door.height * 0.8);
     }
     if (room.key && !inventory.includes(room.key)) image(room.key.img, room.key.x, room.key.y);
