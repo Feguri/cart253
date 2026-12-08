@@ -63,6 +63,7 @@ let rooms = [
         openDoor: 'assets/images/Room4-OpenDoor.png',
         chest: {
             path: 'assets/images/chest-closed.png',
+            openPath: 'assets/images/chest-opened.png',
             x: 200,
             y: 100,
         },
@@ -116,7 +117,10 @@ async function setup() {
         if (room.openDoor) room.openDoorImg = await loadImage(room.openDoor);
         if (room.key) room.key.img = await loadImage(room.key.path);
         if (room.character) room.character.img = await loadImage(room.character.path);
-        if (room.chest) room.chest.img = await loadImage(room.chest.path);
+        if (room.chest) {
+            room.chest.img = await loadImage(room.chest.path);
+            if (room.chest.openPath) room.chest.openImg = await loadImage(room.chest.openPath);
+        }
     }
 
     createCanvas(5000, 5000);
@@ -206,6 +210,14 @@ function mousePressed() {
     else if (key && !inventory.includes(key) && isImageClicked(mouseX, mouseY, key.x, key.y, key.width, key.height)) {
         inventory.push(key);
         keyPickSound.play();
+    }
+    else if (room.chest && isImageClicked(mouseX, mouseY, room.chest.x, room.chest.y, room.chest.img.width, room.chest.img.height)) {
+        if (keyReady && room.chest.openImg) {
+            keyReady = false;
+            room.chest.img = room.chest.openImg;
+        } else {
+            doorClosedSound.play();
+        }
     }
 }
 
