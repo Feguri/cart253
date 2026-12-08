@@ -9,10 +9,9 @@ let doorOpeningSound;
 let doorOpeningSound2;
 let doorClosedSound;
 let keyPickSound;
-let purpleKey;
 let doorOpenImg;
 let doorOpen = false;
-let keyReady = false;
+let keyReady = null;
 
 // Each room: bg (required), door, openDoor (falls back to open.png), key, character, texts, answer.
 // Sprite x/y are offsets from canvas center (0, 0 = center). Resolved in setup after createCanvas.
@@ -61,11 +60,13 @@ let rooms = [
         bg: 'assets/images/Room4-img.png',
         door: 'assets/images/Room4-door.png',
         openDoor: 'assets/images/Room4-OpenDoor.png',
+        noKeySkip: true,
         chest: {
             path: 'assets/images/chest-closed.png',
             openPath: 'assets/images/chest-opened.png',
             x: 200,
             y: 100,
+            reward: { name: "purpleKey", path: 'assets/images/purpleKey.png', width: 80, height: 80, x: 0, y: -45 }
         },
         texts: [
             "Ha-ha. Good luck with this one.",
@@ -80,13 +81,16 @@ let rooms = [
         door: 'assets/images/Room5-door.png',
         openDoor: 'assets/images/Room5-OpenDoor.png',
         texts: [
-            "Congratulations in passing your previous room. Things will get harder from now on.",
-            ["Clicking on the golden key will let you open a room, so use it wisely.",
-                "What goes up, but never comes down?"]
+            "Congratulations in passing your previous room. This is your last challenge.",
+            "Pronounced as one letter, And written with three, two letters there are, and two only in me. I’m double, I’m single, I’m black blue and gray, I’m read from both ends, and the same either way. What am I?"
         ],
-        answer: "age"
+        answer: "eye"
     },
-
+    {
+        bg: 'assets/images/escape.png',
+        texts: [],
+        answer: null
+    },
 ];
 
 let currentRoom = 0;
@@ -107,7 +111,6 @@ async function setup() {
     doorOpeningSound2 = await loadSound('assets/sounds/open-door2.mp3');
     doorClosedSound = await loadSound('assets/sounds/closed-door.mp3');
     keyPickSound = await loadSound('assets/sounds/key-pick.mp3');
-    purpleKey = await loadImage('assets/images/purpleKey.png');
     doorOpenImg = await loadImage('assets/images/open.png');
 
     // automated image rendering for the rooms using a for loop
@@ -120,6 +123,7 @@ async function setup() {
         if (room.chest) {
             room.chest.img = await loadImage(room.chest.path);
             if (room.chest.openPath) room.chest.openImg = await loadImage(room.chest.openPath);
+            if (room.chest.reward) room.chest.reward.img = await loadImage(room.chest.reward.path);
         }
     }
 
@@ -138,6 +142,10 @@ async function setup() {
         if (room.chest) {
             room.chest.x = width / 2 + room.chest.x;
             room.chest.y = height / 2 + room.chest.y;
+            if (room.chest.reward) {
+                room.chest.reward.x = room.chest.x + room.chest.reward.x;
+                room.chest.reward.y = room.chest.y + room.chest.reward.y;
+            }
         }
     }
 
@@ -193,15 +201,17 @@ function mousePressed() {
 
     for (let i = 0; i < inventory.length; i++) {
         if (isImageClicked(mouseX, mouseY, width / 2 - 550 + i * 110, height / 2 - 380, inventory[i].width || 100, inventory[i].height || 100)) {
+            keyReady = inventory[i].name;
+            inventory[i].used = true;
             inventory.splice(i, 1);
-            keyReady = true;
             return;
         }
     }
 
     // detects door clicking
     if (room.doorImg && isImageClicked(mouseX, mouseY, width / 2, height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, room.doorImg.width * 0.8, room.doorImg.height * 0.8)) {
-        if (keyReady) { keyReady = false; openNextRoom(); return; }
+        if (keyReady === "purpleKey" && room.noKeySkip) { keyReady = null; openNextRoom(); return; }
+        if (keyReady && keyReady !== "purpleKey" && !room.noKeySkip) { keyReady = null; openNextRoom(); return; }
         doorClosedSound.play();
         // player has the room's key: triggers text change
         if (!key || inventory.includes(key)) textStep = Math.max(0, Math.min(1, room.texts.length - 1));
@@ -211,9 +221,14 @@ function mousePressed() {
         inventory.push(key);
         keyPickSound.play();
     }
+    else if (room.chest?.open && room.chest.reward && !inventory.includes(room.chest.reward) && isImageClicked(mouseX, mouseY, room.chest.reward.x, room.chest.reward.y, room.chest.reward.width, room.chest.reward.height)) {
+        inventory.push(room.chest.reward);
+        keyPickSound.play();
+    }
     else if (room.chest && isImageClicked(mouseX, mouseY, room.chest.x, room.chest.y, room.chest.img.width, room.chest.img.height)) {
-        if (keyReady && room.chest.openImg) {
-            keyReady = false;
+        if (keyReady && keyReady !== "purpleKey" && room.chest.openImg && !room.chest.open) {
+            keyReady = null;
+            room.chest.open = true;
             room.chest.img = room.chest.openImg;
         } else {
             doorClosedSound.play();
@@ -248,13 +263,14 @@ function draw() {
         image(door, width / 2, height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, door.width * 0.8, door.height * 0.8);
         // console.log(room);
     }
-    if (room.key && !inventory.includes(room.key)) image(room.key.img, room.key.x, room.key.y);
+    if (room.key && !room.key.used && !inventory.includes(room.key)) image(room.key.img, room.key.x, room.key.y);
     if (room.character) image(room.character.img, room.character.x, room.character.y);
     if (room.chest) image(room.chest.img, room.chest.x, room.chest.y);
+    if (room.chest?.open && room.chest.reward && !room.chest.reward.used && !inventory.includes(room.chest.reward)) image(room.chest.reward.img, room.chest.reward.x, room.chest.reward.y);
 
     // for each function to display the inventory (if there are any items)
     inventory.forEach((item, i) => image(item.img, width / 2 - 550 + i * 110, height / 2 - 380));
 
     fill('white');
-    if (room.texts[textStep]) renderText(room.texts[textStep]);
+    if (room.texts?.[textStep]) renderText(room.texts[textStep]);
 }
