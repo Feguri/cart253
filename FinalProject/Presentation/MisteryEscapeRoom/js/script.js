@@ -39,7 +39,40 @@ let rooms = [
                 "What goes up, but never comes down?"]
         ],
         answer: "age"
-    }
+    },
+    {
+        bg: 'assets/images/Room3-img.png',
+        door: 'assets/images/Room3-door.png',
+        openDoor: 'assets/images/Room3-OpenDoor.png',
+        texts: [
+            ["You're getting good at this huh?", "Hopefully you haven't used your key yet.", "Again, it will come in handy."],
+            "What did the green goblin say to the beard",
+        ],
+        answer: "age"
+    },
+    {
+        bg: 'assets/images/Room4-img.png',
+        door: 'assets/images/Room4-door.png',
+        openDoor: 'assets/images/Room4-OpenDoor.png',
+        texts: [
+            "Congratulations in passing your previous room. Things will get harder from now on.",
+            ["Clicking on the golden key will let you open a room, so use it wisely.",
+                "What goes up, but never comes down?"]
+        ],
+        answer: "age"
+    },
+    {
+        bg: 'assets/images/Room5-img.png',
+        door: 'assets/images/Room5-door.png',
+        openDoor: 'assets/images/Room5-OpenDoor.png',
+        texts: [
+            "Congratulations in passing your previous room. Things will get harder from now on.",
+            ["Clicking on the golden key will let you open a room, so use it wisely.",
+                "What goes up, but never comes down?"]
+        ],
+        answer: "age"
+    },
+
 ];
 
 let currentRoom = 0;
