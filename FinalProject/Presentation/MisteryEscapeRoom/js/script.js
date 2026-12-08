@@ -12,6 +12,10 @@ let keyPickSound;
 let doorOpenImg;
 let doorOpen = false;
 let keyReady = null;
+let lives;
+let livesText;
+let deathImg;
+let gameOver = false;
 
 // Each room: bg (required), door, openDoor (falls back to open.png), key, character, texts, answer.
 // Sprite x/y are offsets from canvas center (0, 0 = center). Resolved in setup after createCanvas.
@@ -82,7 +86,7 @@ let rooms = [
         openDoor: 'assets/images/Room5-OpenDoor.png',
         texts: [
             "Congratulations in passing your previous room. This is your last challenge.",
-            "Pronounced as one letter, And written with three, two letters there are, and two only in me. I’m double, I’m single, I’m black blue and gray, I’m read from both ends, and the same either way. What am I?"
+            ["Pronounced as one letter, And written with three, two letters there are, and two only in me.", "I’m double, I’m single, I’m black blue and gray, I’m read from both ends, and the same either way. What am I?"]
         ],
         answer: "eye"
     },
@@ -112,6 +116,9 @@ async function setup() {
     doorClosedSound = await loadSound('assets/sounds/closed-door.mp3');
     keyPickSound = await loadSound('assets/sounds/key-pick.mp3');
     doorOpenImg = await loadImage('assets/images/open.png');
+    deathImg = await loadImage('assets/images/death.png');
+    lives = 7;
+    updateLivesText();
 
     // automated image rendering for the rooms using a for loop
     for (const room of rooms) {
@@ -171,8 +178,20 @@ function goToRoom(index) {
     input.style.display = rooms[index].answer ? "" : "none";
 }
 
+function updateLivesText() {
+    livesText = "";
+    for (let i = 0; i < lives; i++) {
+        livesText += " 🩶";
+    }
+}
+
+function drawLivesText() {
+    fill('white');
+    text(livesText, width / 2, height / 2 + 300);
+}
+
 function checkAnswer(value) {
-    if (doorOpen) return;
+    if (doorOpen || gameOver) return;
     let room = rooms[currentRoom];
     if (!room.answer) return;
     playerAnswer = value.trim();
@@ -181,7 +200,17 @@ function checkAnswer(value) {
     // fixes case issues in answers from the last prototype
     let correct = playerAnswer.toLowerCase() === room.answer.toLowerCase();
     console.log(playerAnswer, correct);
-    if (correct) openNextRoom();
+    if (correct) {
+        openNextRoom();
+    } else {
+        lives--;
+        updateLivesText();
+        document.getElementById("answer").value = "";
+        if (lives === 0) {
+            gameOver = true;
+            document.getElementById("answer").style.display = "none";
+        }
+    }
 }
 
 function openNextRoom() {
@@ -195,7 +224,7 @@ function isImageClicked(mx, my, x, y, w, h) {
 }
 
 function mousePressed() {
-    if (doorOpen) return;
+    if (doorOpen || gameOver) return;
     let room = rooms[currentRoom];
     let key = room.key;
 
@@ -255,6 +284,12 @@ function renderText(lines) {
 // draw manages level drawing based on the current level variable.
 function draw() {
     background("rgb(16, 16, 16)");
+
+    if (gameOver || lives === 0) {
+        image(deathImg, width / 2, height / 2, deathImg.width * 0.8, deathImg.height * 0.8);
+        return;
+    }
+
     let room = rooms[currentRoom];
 
     image(room.img, width / 2, height / 2, room.img.width * 0.8, room.img.height * 0.8);
@@ -273,4 +308,5 @@ function draw() {
 
     fill('white');
     if (room.texts?.[textStep]) renderText(room.texts[textStep]);
+    drawLivesText();
 }
