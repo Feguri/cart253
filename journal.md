@@ -76,3 +76,78 @@ For the third prototype in this journey I wanted to create sort of like a worm t
 I feel like all of these projects can be expanded into full games one way of another. One fun thing abut prototypes is that you can iterate through many different ideas, experiment, and eventually find something that's worthwile digging deeper into.
 
 That is the end of the journey/adventure. I had a fun time doing it.
+
+## Entry 8 - 2026/12/08 - Final entry. Reflections
+
+This is my 8th and final entry of my journey in this course. Since I skipped the reflections journal entries while coding my prototype, I will make this final one big and interesting to compensate. Perhaps not as interesting as I think. There will be a little bit of everything in this journal entry: obviously my coding with the final prototype, how it works, how I came up with the code and the functions, but also some reflections about this course: what I've learned, what stuck with me, what made me a better artist and programmer. There's a lot of good stuff. And perhaps a little bit of my own personal journey throughout this course.
+
+Let's start off by a review of my experience with this course. I have personally found the structure very unique and interesting. I've had many cegep lectures before, and three other university courses, and this one strikes me the most in an unique way. The reason why is because of the three-prototype method. Every week we had to complete challenges and then three prototypes that we came up on our own. This was somewhat challenging but very fun. it made me more creative and eager to test different things, instead of being stuck on one thing. It opens up more possibilities and it is personally a great way for me to learn, as I learn by doing. There was one point where it did feel a bit exhausting, and taking a week break felt like a relief. So balancing the prototype load is a good idea too, but it almost hit a sweet spot for me (in terms of being not too much, and not too little work). The help was great from bot Pippin and Michael throughout this course, and I loved being part of the course discord server, it brought the whole class together. Another pedagogical win was telling us to look around and see/test/give feedback to our peers' prototypes. It leads to conversations. Friendships. Connections. Ideas. It was excellent. Other classes did not have that, or even zero group/pairs work, where you don't even know half of the class until the end of the semester. So a great course overall, and I would love to see this structure in other courses of the Computation Arts program as well.
+
+Now let's move on to my personal journey over the past couple of weeks: I focused a lot on other projects, and worked on my final prototype last. Perhaps I could've spent more time with it, and it could've been better, especially since I wasn't able to write any journal entries (I hadn't even started it properly until a week ago). So starting it earlier would've definetly been the right idea. I am glad I was able to finish it on time though, starting it this late was risky and it could've gone wrong. I enjoyed creating little bits of code, writing a commit for it and pushing it into my own site. It is a process I wasn't uset to before; I would not have the patience to write about the code I've just done. Same thing goes for the comments in the code and the readme files, I did not really appreciate or pay attention to them until this course. I have learned that they are very important, even though they are technically not part of the code. It makes everything looks neat,professional, intentional, and clean. Ready to be used, reused, and understood by another person or your future self. Great techniques learned in this course.
+
+Finally, there is the code that I wrote. There are a few components on it that were very fun and interesting to code, solve and work on. My original idea remained unchanged: I loaded all the game assets as pngs (exported from adobe illustrator) and did so asynchronously in the set up function. I spent a lot of time on the art wrok for this project in illustrator, I mapped out a few rooms, drew the keys, chests, doors, and even the green goblin wizard character. Then it was time to put everything together in one program that works, in some ways, similar to the original escape room prototype. In other ways, it works in a completely different way.
+
+```
+let rooms = [
+    {
+        // First room: it presents the player with a golden key to pick up and put it in their inventory, and also presents them with the first challenge. It involves knowing about a popular number in geek culture: 42. The answer to everything.
+        bg: 'assets/images/Room1-img.png',
+        door: 'assets/images/Room1-door.png',
+        openDoor: 'assets/images/Room1-OpenDoor.png',
+        key: { name: "firstRoomKey", path: 'assets/images/key.png', x: -500, y: 120, width: 100, height: 100 },
+        texts: [
+            "Grab the key by clicking on it, put it in you inventory.It will allow you to open the door",
+            ["You really though it was going to be that easy? No. Life is not all sunshine and rainbows.",
+                "Unlock the door by answering this riddle:",
+                "What is the answer to the ultimate question of life, the universe, and everything?"
+            ]
+        ],
+        answer: "42"
+    },
+    {...},
+]
+```
+
+This is an example code part from my mistery room prototype. It shows how I set up the rooms: they're all objects in an array. The values inside of those ovbjects can contain different keys and values, such as `openDoor: 'assets/images/Room1-OpenDoor.png',`, basically all that is needed in order to render an object in a specific room. This change allowed me to better organize the different rooms in the code and easily add it into the game.
+
+```
+    for (const room of rooms) {
+        room.img = await loadImage(room.bg);
+        if (room.door) room.doorImg = await loadImage(room.door);
+        if (room.openDoor) room.openDoorImg = await loadImage(room.openDoor);
+        if (room.key) room.key.img = await loadImage(room.key.path);
+        if (room.character) room.character.img = await loadImage(room.character.path);
+        if (room.chest) {
+            room.chest.img = await loadImage(room.chest.path);
+            if (room.chest.openPath) room.chest.openImg = await loadImage(room.chest.openPath);
+            if (room.chest.reward) room.chest.reward.img = await loadImage(room.chest.reward.path);
+        }
+    }
+```
+
+Then, The second part of this is rendering the images. In the example code above, I used a for loop to check if a room object has a certain item. If it does, it will render it using the "await" functionality in JavaScript.
+
+```
+function renderText(lines) {
+    // spacing betweenb lines
+    const lineHeight = 40;
+    // turns lines into an array even if it's not in one
+    if (typeof lines === "string") lines = [lines];
+
+    // Where the text should be positioned (crrently, above the door)
+    let doorH = rooms[currentRoom].doorImg ? rooms[currentRoom].doorImg.height : 0;
+    let x = width / 2;
+    let y = height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything - doorH * 0.4 - 155;
+    let startY = y - (lines.length - 1) * lineHeight / 2;
+    for (let i = 0; i < lines.length; i++) {
+        text(lines[i], x, startY + i * lineHeight);
+    }
+}
+```
+Creating a helper function: In the example code above, I wanted to create a helper function to render the text properly above the doors. The problem that I had previously with p5 text is that there was no line break, so I created a "helper" function that takes in the lines from the rooms object and renders it in a loop. There might have been an easier and simpler solution for line breaks, but I also kinda wanted to test out making functions just for the sake of helping other functions in the game.
+
+To conclude this, coding the escape room was very fun. I loved coming up with new ideas and planning the entire game in adobe illustrator. It made me think of many possibilities that I want to take this game further, and eventually make an actual escape room game with actual tough and complex challenges. These ones were easy.
+
+Thank you Pippin for being an awesome teacher and really caring about your students and your course. I had a lot of fun this semester with your course.
+
+Felipe
