@@ -12,6 +12,7 @@ let keyPickSound;
 let purpleKey;
 let doorOpenImg;
 let doorOpen = false;
+let keyReady = false;
 
 // Each room: bg (required), door, openDoor (falls back to open.png), key, character, texts, answer.
 // Sprite x/y are offsets from canvas center (0, 0 = center). Resolved in setup after createCanvas.
@@ -71,7 +72,7 @@ let rooms = [
                 "you need to open this chest... with a golden key.",
             ]
         ],
-        answer: "age"
+        answer: "jaskldfj;alsdkfj;l kjwef;o43iq rpw0f oipq"
     },
     {
         bg: 'assets/images/Room5-img.png',
@@ -168,13 +169,13 @@ function checkAnswer(value) {
     // fixes case issues in answers from the last prototype
     let correct = playerAnswer.toLowerCase() === room.answer.toLowerCase();
     console.log(playerAnswer, correct);
-    if (correct) {
-        doorOpen = true;
-        doorOpeningSound.play();
-        setTimeout(() => {
-            if (currentRoom + 1 < rooms.length) goToRoom(currentRoom + 1);
-        }, 1000);
-    }
+    if (correct) openNextRoom();
+}
+
+function openNextRoom() {
+    doorOpen = true;
+    doorOpeningSound.play();
+    setTimeout(() => { if (currentRoom + 1 < rooms.length) goToRoom(currentRoom + 1); }, 1000);
 }
 
 function isImageClicked(mx, my, x, y, w, h) {
@@ -186,8 +187,17 @@ function mousePressed() {
     let room = rooms[currentRoom];
     let key = room.key;
 
+    for (let i = 0; i < inventory.length; i++) {
+        if (isImageClicked(mouseX, mouseY, width / 2 - 550 + i * 110, height / 2 - 380, inventory[i].width || 100, inventory[i].height || 100)) {
+            inventory.splice(i, 1);
+            keyReady = true;
+            return;
+        }
+    }
+
     // detects door clicking
     if (room.doorImg && isImageClicked(mouseX, mouseY, width / 2, height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, room.doorImg.width * 0.8, room.doorImg.height * 0.8)) {
+        if (keyReady) { keyReady = false; openNextRoom(); return; }
         doorClosedSound.play();
         // player has the room's key: triggers text change
         if (!key || inventory.includes(key)) textStep = Math.max(0, Math.min(1, room.texts.length - 1));
