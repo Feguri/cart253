@@ -52,18 +52,24 @@ let rooms = [
         },
         texts: [
             ["You're getting good at this huh?", "Hopefully you haven't used your key yet.", "Again, it will come in handy."],
-            "What did the green goblin say to the beard",
+            "What is the color of the wizard you see?",
         ],
-        answer: "age"
+        answer: "green"
     },
     {
         bg: 'assets/images/Room4-img.png',
         door: 'assets/images/Room4-door.png',
         openDoor: 'assets/images/Room4-OpenDoor.png',
+        chest: {
+            path: 'assets/images/chest-closed.png',
+            x: 200,
+            y: 100,
+        },
         texts: [
-            "Congratulations in passing your previous room. Things will get harder from now on.",
-            ["Clicking on the golden key will let you open a room, so use it wisely.",
-                "What goes up, but never comes down?"]
+            "Ha-ha. Good luck with this one.",
+            ["There is no answer (unless you're cheating)",
+                "you need to open this chest... with a golden key.",
+            ]
         ],
         answer: "age"
     },
@@ -109,6 +115,7 @@ async function setup() {
         if (room.openDoor) room.openDoorImg = await loadImage(room.openDoor);
         if (room.key) room.key.img = await loadImage(room.key.path);
         if (room.character) room.character.img = await loadImage(room.character.path);
+        if (room.chest) room.chest.img = await loadImage(room.chest.path);
     }
 
     createCanvas(5000, 5000);
@@ -122,6 +129,10 @@ async function setup() {
         if (room.character) {
             room.character.x = width / 2 + room.character.x;
             room.character.y = height / 2 + room.character.y;
+        }
+        if (room.chest) {
+            room.chest.x = width / 2 + room.chest.x;
+            room.chest.y = height / 2 + room.chest.y;
         }
     }
 
@@ -217,6 +228,7 @@ function draw() {
     }
     if (room.key && !inventory.includes(room.key)) image(room.key.img, room.key.x, room.key.y);
     if (room.character) image(room.character.img, room.character.x, room.character.y);
+    if (room.chest) image(room.chest.img, room.chest.x, room.chest.y);
 
     // for each function to display the inventory (if there are any items)
     inventory.forEach((item, i) => image(item.img, width / 2 - 550 + i * 110, height / 2 - 380));
