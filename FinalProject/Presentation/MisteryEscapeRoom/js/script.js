@@ -13,7 +13,8 @@ let purpleKey;
 let doorOpenImg;
 let doorOpen = false;
 
-// Each room: bg (required), door, openDoor (falls back to open.png), key, texts (steps shown above the door), answer (null = no riddle).
+// Each room: bg (required), door, openDoor (falls back to open.png), key, character, texts, answer.
+// Sprite x/y are offsets from canvas center (0, 0 = center). Resolved in setup after createCanvas.
 let rooms = [
     {
         bg: 'assets/images/Room1-img.png',
@@ -44,6 +45,11 @@ let rooms = [
         bg: 'assets/images/Room3-img.png',
         door: 'assets/images/Room3-door.png',
         openDoor: 'assets/images/Room3-OpenDoor.png',
+        character: {
+            path: 'assets/images/character.png',
+            x: 0,
+            y: 0,
+        },
         texts: [
             ["You're getting good at this huh?", "Hopefully you haven't used your key yet.", "Again, it will come in handy."],
             "What did the green goblin say to the beard",
@@ -102,15 +108,20 @@ async function setup() {
         if (room.door) room.doorImg = await loadImage(room.door);
         if (room.openDoor) room.openDoorImg = await loadImage(room.openDoor);
         if (room.key) room.key.img = await loadImage(room.key.path);
+        if (room.character) room.character.img = await loadImage(room.character.path);
     }
 
     createCanvas(5000, 5000);
 
-    // converts each key's offset from the center into an absolute canvas position.
+    // converts sprite offsets from the center into absolute canvas positions.
     for (const room of rooms) {
         if (room.key) {
             room.key.x = width / 2 + room.key.x;
             room.key.y = height / 2 + room.key.y;
+        }
+        if (room.character) {
+            room.character.x = width / 2 + room.character.x;
+            room.character.y = height / 2 + room.character.y;
         }
     }
 
@@ -202,9 +213,12 @@ function draw() {
     if (room.doorImg) {
         let door = doorOpen ? (room.openDoorImg || doorOpenImg) : room.doorImg;
         image(door, width / 2, height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, door.width * 0.8, door.height * 0.8);
+        // console.log(room);
     }
     if (room.key && !inventory.includes(room.key)) image(room.key.img, room.key.x, room.key.y);
+    if (room.character) image(room.character.img, room.character.x, room.character.y);
 
+    // for each function to display the inventory (if there are any items)
     inventory.forEach((item, i) => image(item.img, width / 2 - 550 + i * 110, height / 2 - 380));
 
     fill('white');
