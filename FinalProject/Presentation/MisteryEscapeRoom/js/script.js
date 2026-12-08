@@ -2,8 +2,10 @@
  * Mistery Escape Room
  * Felipe Paiva
  * 
- * In this game, you are tasked to escape a room by solving a series of mini puzzles
+ * In this game, you are tasked to escape a room by solving a series of mini puzzles. There are a few core mechanics in this game: you can open doors, answer inputs, grab keys and put them in your inventory, use them to open doors and chests. It covers all the basics, and as a prototype, it is complete.
  */
+
+// Defining some global variables like the lives text, or the sounds.
 "use strict";
 let doorOpeningSound;
 let doorOpeningSound2;
@@ -19,8 +21,10 @@ let gameOver = false;
 
 // Each room: bg (required), door, openDoor (falls back to open.png), key, character, texts, answer.
 // Sprite x/y are offsets from canvas center (0, 0 = center). Resolved in setup after createCanvas.
+// new object with new variables as an item in the array means new room
 let rooms = [
     {
+        // First room: it presents the player with a golden key to pick up and put it in their inventory, and also presents them with the first challenge. It involves knowing about a popular number in geek culture: 42. The answer to everything.
         bg: 'assets/images/Room1-img.png',
         door: 'assets/images/Room1-door.png',
         openDoor: 'assets/images/Room1-OpenDoor.png',
@@ -35,6 +39,7 @@ let rooms = [
         answer: "42"
     },
     {
+        // Second room, a simpler one. It offers a riddle for the user.
         bg: 'assets/images/Room2-img.png',
         door: 'assets/images/Room2-door.png',
         openDoor: 'assets/images/Room2-OpenDoor.png',
@@ -46,6 +51,7 @@ let rooms = [
         answer: "age"
     },
     {
+        // This room is a bit different because of the green character guarding the door, and the puzzle is rather easy.
         bg: 'assets/images/Room3-img.png',
         door: 'assets/images/Room3-door.png',
         openDoor: 'assets/images/Room3-OpenDoor.png',
@@ -61,6 +67,7 @@ let rooms = [
         answer: "green"
     },
     {
+        // This room is very different from the others: it contains a chest and it is "openable" (there is probably a better term for this). Opening this chest with a golden key is the only way to escape the room, as you will need a purple key to open the door. Players that used their golden key before will have to restart the game.
         bg: 'assets/images/Room4-img.png',
         door: 'assets/images/Room4-door.png',
         openDoor: 'assets/images/Room4-OpenDoor.png',
@@ -81,6 +88,7 @@ let rooms = [
         answer: "jaskldfj;alsdkfj;l kjwef;o43iq rpw0f oipq"
     },
     {
+        // This is the last room, with a somewhat tricky puzzle (i think ...)
         bg: 'assets/images/Room5-img.png',
         door: 'assets/images/Room5-door.png',
         openDoor: 'assets/images/Room5-OpenDoor.png',
@@ -91,22 +99,25 @@ let rooms = [
         answer: "eye"
     },
     {
+        // This one loads the escape after you solve the puzzle for the last room. Text and answer are set to empty list an null respectively, so that there are no crashes or bugs.
         bg: 'assets/images/escape.png',
         texts: [],
         answer: null
     },
 ];
 
+// more global variables, including the inventory list, the current room number, etx.
 let currentRoom = 0;
 let textStep = 0;
 let inventory = [];
 let playerAnswer = "";
 let answers = [];
+// If you get the reference, you will love it.
 let Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything = 42;
 
 
 /**
- * Description of Setup: 
+ * Description of Setup: This set up works in a few parts: first, it is an asynchronous setup, and it defines some global variables using await. We also keep track of the number of lives, and we run a few functions and loops in the function. It runs updateLivesText, has a for loop to load each key, door, chest or any other object in a room, it creates the canvas at a 5000x5000px scale, and there is another for loop to determine the real x and y positions of objects. it also adds an event listener to the input value if the user presses "enter", and it starts off by sending the player automatically into the first room with the goToRoom() function.
 */
 
 // setup loads 
@@ -169,6 +180,7 @@ async function setup() {
     goToRoom(0);
 }
 
+// This is the go to room function: it switches the player into a new room by index, resets the text step and door state, clears the answer input, and only shows the input if that room has an answer.
 function goToRoom(index) {
     currentRoom = index;
     textStep = 0;
@@ -178,6 +190,7 @@ function goToRoom(index) {
     input.style.display = rooms[index].answer ? "" : "none";
 }
 
+// updates the lives of the player (in text only), same idea as the first input escape room prototype
 function updateLivesText() {
     livesText = "";
     for (let i = 0; i < lives; i++) {
@@ -185,11 +198,13 @@ function updateLivesText() {
     }
 }
 
+// draws the lives text under the room so the player can always see how many hearts they have left
 function drawLivesText() {
     fill('white');
     text(livesText, width / 2, height / 2 + 300);
 }
 
+// checks the player's typed answer against the current room's answer. Correct answers open the next room. Wrong answers remove a life, and reaching 0 lives loads the death screen.
 function checkAnswer(value) {
     if (doorOpen || gameOver) return;
     let room = rooms[currentRoom];
@@ -213,21 +228,25 @@ function checkAnswer(value) {
     }
 }
 
+// plays the door opening sound, shows the open door for 1 second, then moves the player into the next room if one exists (animation!)
 function openNextRoom() {
     doorOpen = true;
     doorOpeningSound.play();
     setTimeout(() => { if (currentRoom + 1 < rooms.length) goToRoom(currentRoom + 1); }, 1000);
 }
 
+// hitbox helper for centered images: returns true if the mouse is inside the image bounds
 function isImageClicked(mx, my, x, y, w, h) {
     return mx > x - w / 2 && mx < x + w / 2 && my > y - h / 2 && my < y + h / 2;
 }
 
+// handles all click interactions: inventory keys, doors, world keys, chest rewards, and the chest itself
 function mousePressed() {
     if (doorOpen || gameOver) return;
     let room = rooms[currentRoom];
     let key = room.key;
 
+    // clicking a key in the inventory "uses" it: it disappears and becomes ready for a door or chest
     for (let i = 0; i < inventory.length; i++) {
         if (isImageClicked(mouseX, mouseY, width / 2 - 550 + i * 110, height / 2 - 380, inventory[i].width || 100, inventory[i].height || 100)) {
             keyReady = inventory[i].name;
@@ -237,7 +256,7 @@ function mousePressed() {
         }
     }
 
-    // detects door clicking
+    // detects door clicking: purple key opens room 4, golden key opens other rooms, otherwise the door stays locked and may advance the text
     if (room.doorImg && isImageClicked(mouseX, mouseY, width / 2, height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, room.doorImg.width * 0.8, room.doorImg.height * 0.8)) {
         if (keyReady === "purpleKey" && room.noKeySkip) { keyReady = null; openNextRoom(); return; }
         if (keyReady && keyReady !== "purpleKey" && !room.noKeySkip) { keyReady = null; openNextRoom(); return; }
@@ -250,10 +269,12 @@ function mousePressed() {
         inventory.push(key);
         keyPickSound.play();
     }
+    // clicking the purple key reward after the chest is open puts it in the inventory
     else if (room.chest?.open && room.chest.reward && !inventory.includes(room.chest.reward) && isImageClicked(mouseX, mouseY, room.chest.reward.x, room.chest.reward.y, room.chest.reward.width, room.chest.reward.height)) {
         inventory.push(room.chest.reward);
         keyPickSound.play();
     }
+    // clicking the chest with a ready golden key opens it; otherwise it plays the locked sound
     else if (room.chest && isImageClicked(mouseX, mouseY, room.chest.x, room.chest.y, room.chest.img.width, room.chest.img.height)) {
         if (keyReady && keyReady !== "purpleKey" && room.chest.openImg && !room.chest.open) {
             keyReady = null;
@@ -265,6 +286,7 @@ function mousePressed() {
     }
 }
 
+// a little helper function that helps display texts on the screen. If the text is too big, I need to break it up into lines, so having an input of texts as an array helps it display as many lines as I can
 function renderText(lines) {
     // spacing betweenb lines
     const lineHeight = 40;
@@ -281,7 +303,7 @@ function renderText(lines) {
     }
 }
 
-// draw manages level drawing based on the current level variable.
+// draw manages level drawing based on the current level variable. If the player is out of lives, it only shows the death background.
 function draw() {
     background("rgb(16, 16, 16)");
 
@@ -296,7 +318,6 @@ function draw() {
     if (room.doorImg) {
         let door = doorOpen ? (room.openDoorImg || doorOpenImg) : room.doorImg;
         image(door, width / 2, height / 2 + Answer_to_the_Ultimate_Question_of_Life_the_Universe_and_Everything, door.width * 0.8, door.height * 0.8);
-        // console.log(room);
     }
     if (room.key && !room.key.used && !inventory.includes(room.key)) image(room.key.img, room.key.x, room.key.y);
     if (room.character) image(room.character.img, room.character.x, room.character.y);
@@ -310,3 +331,4 @@ function draw() {
     if (room.texts?.[textStep]) renderText(room.texts[textStep]);
     drawLivesText();
 }
+// The End. In case I don't see ya, good afternoon, good evening and good night!
